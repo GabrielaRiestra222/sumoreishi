@@ -147,6 +147,8 @@
 
   html {
     font-size: var(--font-size);
+    /* Zona superior en móvil (barra de estado / rebote) en negro */
+    background-color: #000;
   }
 
   h1 {
