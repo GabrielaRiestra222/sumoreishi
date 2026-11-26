@@ -46,6 +46,7 @@ import { FAQSection2 } from "./components/FAQSection2";
 import { PurchaseSection2 } from "./components/PurchaseSection2";
 import { ContactSection } from "./components/ContactSection";
 import { BlogSection } from "./components/BlogSection";
+import { PromoBanner } from "./components/PromoBanner";
 
 function LegalLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -63,6 +64,7 @@ function HomePage() {
       <Header />
       <main>
         <section id="hero"><HeroSection /></section>
+        <PromoBanner />
         <TrustBanner />
         <section id="ingredient"><IngredientSection2 /></section>
         <section id="productinfo"><ProductInfo /></section>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isBlackFriday } from "../../shared/promo";
 import { Menu, X, ShoppingBag, User } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "./CartContext";
@@ -82,6 +83,18 @@ export function Header() {
           </div>
         </nav>
       </header>
+
+      {/* FRANJA PROMO (solo home, mientras dure Black Friday) */}
+      {isBlackFriday() && typeof window !== "undefined" && window.location.pathname === "/" && (
+        <a
+          href="#promo"
+          className="fixed top-[64px] left-0 right-0 z-40 h-9 flex items-center justify-center gap-3 text-black text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em]"
+          style={{ backgroundColor: "#c9a84c" }}
+        >
+          <span>Black Friday · hasta −31%<span className="hidden sm:inline"> · solo hasta el 30/11</span></span>
+          <span aria-hidden>→</span>
+        </a>
+      )}
 
       {/* FULLSCREEN MENU */}
       <AnimatePresence>

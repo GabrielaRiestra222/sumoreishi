@@ -12,7 +12,6 @@ const products = [
     title: "Nuestra opción más elegida",
     subtitle: "Más cantidad, mejor precio y bienestar sostenido en el tiempo.",
     format: "3 unidades",
-    price: "82,00 €",
     image: product1,
     imageHover: product1Hand,
     featured: true,
@@ -23,7 +22,6 @@ const products = [
     title: "Sumo Reishi Original",
     subtitle: "Perfecto para quienes quieren iniciarse y descubrir los beneficios del Reishi japonés.",
     format: "1 ud · 60 cápsulas",
-    price: "32,00 €",
     image: product2,
     imageHover: product2Hand,
     featured: false,
@@ -34,7 +32,6 @@ const products = [
     title: "Combo Vita",
     subtitle: "Formato ahorro máximo: perfecto para disfrutar y compartir con familia o amigos.",
     format: "10 + 1 unidades",
-    price: "272,00 €",
     image: product3,
     imageHover: product3Hand,
     featured: false,
@@ -44,6 +41,7 @@ const products = [
 
 export function ProductSection2() {
   const { addItem } = useCart();
+  const eur = (n: number) => n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 
   const handleAdd = (productId: string) => {
     const cartProduct = PRODUCTS.find(p => p.id === productId);
@@ -96,7 +94,17 @@ export function ProductSection2() {
                 <h3 className="font-medium text-lg">{product.title}</h3>
                 <p className="text-sm text-black/60 leading-relaxed">{product.subtitle}</p>
                 <p className="text-xs uppercase tracking-wide text-black/40">{product.format}</p>
-                <p className="text-lg font-medium">{product.price}</p>
+                {(() => {
+                  const p = PRODUCTS.find(x => x.id === product.id)!;
+                  return (
+                    <p className="text-lg font-medium">
+                      {p.originalPrice && (
+                        <span className="text-sm text-black/40 line-through mr-2">{eur(p.originalPrice)}</span>
+                      )}
+                      {eur(p.price)}
+                    </p>
+                  );
+                })()}
               </div>
 
               {/* Botón */}

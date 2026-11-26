@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useCallback, ReactNode } from "rea
 import img1 from "../../assets/product-pack-1.jpg";
 import img3 from "../../assets/product-pack-3.jpg";
 import img10 from "../../assets/product-pack-10.jpg";
+import { LOTE_FEB, effectivePriceEurCents, isLoteFebAvailable } from "../../shared/promo";
 
 export interface Product {
   id: string;
@@ -15,7 +16,7 @@ export interface Product {
   image?: string;
 }
 
-export const PRODUCTS: Omit<Product, "quantity">[] = [
+const REGULAR_PRODUCTS: Omit<Product, "quantity">[] = [
   {
     id: "1-unit",
     name: "Sumo Reishi Original",
@@ -47,6 +48,27 @@ export const PRODUCTS: Omit<Product, "quantity">[] = [
   },
 ];
 
+/** Formatos con el precio vigente (incluye Black Friday si está activo) */
+export const PRODUCTS: Omit<Product, "quantity">[] = REGULAR_PRODUCTS.map((p) => {
+  const promo = effectivePriceEurCents(p.id, p.price * 100) / 100;
+  if (promo === p.price) return p;
+  return { ...p, price: promo, originalPrice: p.originalPrice ?? p.price };
+});
+
+/** Oferta del lote con consumo preferente feb. 2027 (fuera de los packs) */
+export const LOTE_FEB_PRODUCT: Omit<Product, "quantity"> | null = isLoteFebAvailable()
+  ? {
+      id: LOTE_FEB.slug,
+      name: "Lote consumo preferente 02/2027",
+      format: LOTE_FEB.format,
+      price: LOTE_FEB.priceEurCents / 100,
+      originalPrice: LOTE_FEB.regularEurCents / 100,
+      packUnits: LOTE_FEB.units,
+      badge: "Oferta lote",
+      image: img3,
+    }
+  : null;
+
 interface CartContextType {
   items: Product[];
   isOpen: boolean;
@@ -61,11 +83,16 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | null>(null);
 
-const productById = new Map(PRODUCTS.map(product => [product.id, product]));
+const productById = new Map(
+  [...PRODUCTS, ...(LOTE_FEB_PRODUCT ? [LOTE_FEB_PRODUCT] : [])].map(product => [product.id, product])
+);
+const isPackItem = (item: { id: string }) => PRODUCTS.some(p => p.id === item.id);
 
-function normalizeCartByUnits(items: Product[]): Product[] {
+function normalizeCartByUnits(allItems: Product[]): Product[] {
+  const extras = allItems.filter(item => !isPackItem(item));
+  const items = allItems.filter(isPackItem);
   const totalUnits = items.reduce((acc, item) => acc + item.packUnits * item.quantity, 0);
-  if (totalUnits <= 0) return [];
+  if (totalUnits <= 0) return extras;
 
   const nextItems: Product[] = [];
   let remaining = totalUnits;
@@ -78,7 +105,7 @@ function normalizeCartByUnits(items: Product[]): Product[] {
     }
   }
 
-  return nextItems.sort((a, b) => a.packUnits - b.packUnits);
+  return [...nextItems.sort((a, b) => a.packUnits - b.packUnits), ...extras];
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {

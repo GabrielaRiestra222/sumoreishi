@@ -1,4 +1,5 @@
 import { ProductSelector } from "./ProductSelector";
+import { PRODUCTS } from "./CartContext";
 
 export function PurchaseSection2() {
   return (
@@ -38,7 +39,7 @@ export function PurchaseSection2() {
               </ul>
               <div className="pt-6 border-t border-black/10">
                 <span className="block text-sm text-black/50 mb-1">Desde</span>
-                <span className="text-3xl font-medium">32 €</span>
+                <span className="text-3xl font-medium">{Math.min(...PRODUCTS.map(p => p.price))} €</span>
               </div>
             </div>
 

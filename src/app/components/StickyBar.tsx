@@ -18,10 +18,8 @@ export function StickyBar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleAdd = () => {
-    const product = PRODUCTS.find(p => p.id === "3-pack")!;
-    addItem(product);
-  };
+  const product = PRODUCTS.find(p => p.id === "3-pack")!;
+  const handleAdd = () => addItem(product);
 
   return (
     <AnimatePresence>
@@ -78,7 +76,7 @@ export function StickyBar() {
                 textDecoration: "line-through",
                 display: "block",
               }}>
-                96€
+                {product.originalPrice}€
               </span>
               <span style={{
                 fontFamily: FONT,
@@ -87,7 +85,7 @@ export function StickyBar() {
                 color: GOLD,
                 letterSpacing: "-0.02em",
               }}>
-                82€
+                {product.price}€
               </span>
             </div>
 

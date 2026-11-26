@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import Stripe from "stripe";
 import { prisma } from "./_lib/prisma.js";
-import { CATALOG, FREE_SHIPPING_THRESHOLD_CENTS } from "./_lib/products.js";
+import { getCatalog, FREE_SHIPPING_THRESHOLD_CENTS } from "./_lib/products.js";
 import { setCors, handlePreflight } from "./_lib/cors.js";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -39,8 +39,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   // Validar y calcular precios desde el catálogo del backend (nunca del cliente)
+  const catalog = getCatalog(new Date());
   const validItems = items
-    .map((item) => ({ product: CATALOG[item.id], quantity: item.quantity }))
+    .map((item) => ({ product: catalog[item.id], quantity: item.quantity }))
     .filter(
       ({ product, quantity }) =>
         product && Number.isInteger(quantity) && quantity > 0
