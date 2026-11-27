@@ -41,16 +41,18 @@ export function getCatalog(now: Date = new Date()): Record<string, CatalogProduc
   for (const [slug, product] of Object.entries(BASE_CATALOG)) {
     catalog[slug] = {
       ...product,
-      priceEurCents: effectivePriceEurCents(slug, product.priceEurCents, now),
+      priceEurCents: effectivePriceEurCents(slug, product.priceEurCents),
     };
   }
   if (isLoteFebAvailable(now)) {
-    catalog[LOTE_FEB.slug] = {
-      slug: LOTE_FEB.slug,
-      name: LOTE_FEB.name,
-      format: LOTE_FEB.format,
-      priceEurCents: LOTE_FEB.priceEurCents,
-    };
+    for (const tier of LOTE_FEB.tiers) {
+      catalog[tier.slug] = {
+        slug: tier.slug,
+        name: `Sumo Reishi — Lote ${tier.units} uds (consumo preferente 02/2027)`,
+        format: `${tier.units} unidades · ${LOTE_FEB.label}`,
+        priceEurCents: tier.priceEurCents,
+      };
+    }
   }
   return catalog;
 }

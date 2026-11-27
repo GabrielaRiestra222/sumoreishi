@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useCallback, ReactNode } from "rea
 import img1 from "../../assets/product-pack-1.jpg";
 import img3 from "../../assets/product-pack-3.jpg";
 import img10 from "../../assets/product-pack-10.jpg";
-import { LOTE_FEB, effectivePriceEurCents, isLoteFebAvailable } from "../../shared/promo";
+import { LOTE_FEB, REGULAR_UNIT_EUR, effectivePriceEurCents, isLoteFebAvailable } from "../../shared/promo";
 
 export interface Product {
   id: string;
@@ -56,18 +56,18 @@ export const PRODUCTS: Omit<Product, "quantity">[] = REGULAR_PRODUCTS.map((p) =>
 });
 
 /** Oferta del lote con consumo preferente feb. 2027 (fuera de los packs) */
-export const LOTE_FEB_PRODUCT: Omit<Product, "quantity"> | null = isLoteFebAvailable()
-  ? {
-      id: LOTE_FEB.slug,
-      name: "Lote consumo preferente 02/2027",
-      format: LOTE_FEB.format,
-      price: LOTE_FEB.priceEurCents / 100,
-      originalPrice: LOTE_FEB.regularEurCents / 100,
-      packUnits: LOTE_FEB.units,
+export const LOTE_FEB_PRODUCTS: Omit<Product, "quantity">[] = isLoteFebAvailable()
+  ? LOTE_FEB.tiers.map((t) => ({
+      id: t.slug,
+      name: `Lote ${t.units} uds · consumo pref. 02/2027`,
+      format: `${t.units} unidades · ${LOTE_FEB.label}`,
+      price: t.priceEurCents / 100,
+      originalPrice: t.units * REGULAR_UNIT_EUR,
+      packUnits: t.units,
       badge: "Oferta lote",
-      image: img3,
-    }
-  : null;
+      image: t.units >= 11 ? img10 : img3,
+    }))
+  : [];
 
 interface CartContextType {
   items: Product[];
@@ -84,7 +84,7 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | null>(null);
 
 const productById = new Map(
-  [...PRODUCTS, ...(LOTE_FEB_PRODUCT ? [LOTE_FEB_PRODUCT] : [])].map(product => [product.id, product])
+  [...PRODUCTS, ...LOTE_FEB_PRODUCTS].map(product => [product.id, product])
 );
 const isPackItem = (item: { id: string }) => PRODUCTS.some(p => p.id === item.id);
 

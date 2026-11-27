@@ -3,6 +3,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "./CartContext";
 import { readStoredCustomerProfile } from "./AccountPage";
 
+const fmtEur = (n: number) => {
+  const r = Math.round(n * 100) / 100;
+  return Number.isInteger(r) ? String(r) : r.toFixed(2).replace(".", ",");
+};
+
 const FONT = '"Helvetica Neue","Helvetica","Arial",sans-serif';
 const GOLD = "#c9a84c";
 
@@ -340,7 +345,7 @@ export function CartDrawer() {
                             color: "#ffffff",
                             margin: 0,
                           }}>
-                            {(item.price * item.quantity).toFixed(0)}€
+                            {fmtEur(item.price * item.quantity)}€
                           </p>
                         </div>
                       </div>
@@ -386,7 +391,7 @@ export function CartDrawer() {
                     Subtotal
                   </span>
                   <span style={{ fontFamily: FONT, fontSize: "0.85rem", color: "rgba(255,255,255,0.7)" }}>
-                    {total.toFixed(0)}€
+                    {fmtEur(total)}€
                   </span>
                 </div>
 
@@ -464,7 +469,7 @@ export function CartDrawer() {
                     Total
                   </span>
                   <span style={{ fontFamily: FONT, fontWeight: 700, fontSize: "1.4rem", color: "#ffffff", letterSpacing: "-0.02em" }}>
-                    {grandTotal.toFixed(0)}€
+                    {fmtEur(grandTotal)}€
                   </span>
                 </div>
 

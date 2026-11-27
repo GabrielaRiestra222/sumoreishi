@@ -1,41 +1,38 @@
 // Promociones activas. Fuente única para frontend (src/) y backend (api/).
 // Cambia aquí precios o fechas; el checkout siempre cobra lo que diga este archivo.
 
-export const BLACK_FRIDAY = {
-  // Activo hasta el lunes 30/11 a las 23:59 (hora de Madrid)
-  endsAt: "2026-12-01T00:00:00+01:00",
-  label: "Black Friday",
-  /** Precio promocional por formato, en céntimos */
-  pricesEurCents: {
-    "1-unit": 2900, // 32 € → 29 €
-    "3-pack": 7500, // 82 € → 75 € (25 €/ud)
-    "10-pack": 24200, // 272 € → 242 € (22 €/ud, 11 botes)
-  } as Record<string, number>,
-};
+/** Fin de la campaña "Black Friday" (solo cambia la etiqueta del banner) */
+export const BLACK_FRIDAY_ENDS_AT = "2026-12-01T00:00:00+01:00";
 
+/** Precio normal por bote, para calcular el "antes" */
+export const REGULAR_UNIT_EUR = 32;
+
+/**
+ * Oferta de Naoko sobre el lote con consumo preferente finales de febrero 2027.
+ * Tramos a partir de 3 unidades.
+ */
 export const LOTE_FEB = {
-  slug: "lote-feb-3",
-  name: "Sumo Reishi — Lote consumo preferente 02/2027",
-  format: "3 unidades · consumo preferente feb. 2027",
-  units: 3,
-  priceEurCents: 5900, // 19,67 €/ud
-  regularEurCents: 9600, // 3 × 32 €
-  // Disponible hasta el 31/01/2027 inclusive
+  label: "consumo preferente finales de febrero 2027",
+  // Disponible hasta el 31/01/2027 inclusive (o hasta agotar existencias)
   endsAt: "2027-02-01T00:00:00+01:00",
+  tiers: [
+    { slug: "lote-feb-3", units: 3, priceEurCents: 8058 },
+    { slug: "lote-feb-11", units: 11, priceEurCents: 26000 },
+    { slug: "lote-feb-25", units: 25, priceEurCents: 53750 },
+    { slug: "lote-feb-50", units: 50, priceEurCents: 92500 },
+    { slug: "lote-feb-100", units: 100, priceEurCents: 150000 },
+  ],
 };
 
 export function isBlackFriday(now: Date = new Date()): boolean {
-  return now.getTime() < new Date(BLACK_FRIDAY.endsAt).getTime();
+  return now.getTime() < new Date(BLACK_FRIDAY_ENDS_AT).getTime();
 }
 
 export function isLoteFebAvailable(now: Date = new Date()): boolean {
   return now.getTime() < new Date(LOTE_FEB.endsAt).getTime();
 }
 
-/** Precio efectivo de un formato a partir de su precio normal */
-export function effectivePriceEurCents(slug: string, regularEurCents: number, now: Date = new Date()): number {
-  if (isBlackFriday(now) && BLACK_FRIDAY.pricesEurCents[slug] != null) {
-    return BLACK_FRIDAY.pricesEurCents[slug];
-  }
+/** Precios de los formatos normales: sin promoción por ahora */
+export function effectivePriceEurCents(_slug: string, regularEurCents: number): number {
   return regularEurCents;
 }
