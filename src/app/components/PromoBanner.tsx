@@ -79,7 +79,7 @@ export function PromoBanner() {
         </div>
 
         <p className="mt-8 text-xs text-white/45">
-          Precios con IVA. Gastos de envío según destino. Oferta válida hasta agotar existencias.
+          Precios con IVA. Envío gratis a partir de 11 botes. Oferta válida hasta agotar existencias.
         </p>
       </div>
     </section>

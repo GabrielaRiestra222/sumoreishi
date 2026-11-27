@@ -36,3 +36,6 @@ export function isLoteFebAvailable(now: Date = new Date()): boolean {
 export function effectivePriceEurCents(_slug: string, regularEurCents: number): number {
   return regularEurCents;
 }
+
+/** Envío gratis cuando el pedido suma al menos estas unidades (botes) */
+export const FREE_SHIPPING_MIN_UNITS = 11;

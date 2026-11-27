@@ -11,6 +11,7 @@ export interface CatalogProduct {
   name: string;
   format: string;
   priceEurCents: number;
+  units: number;
 }
 
 /** Precios normales (sin promoción) */
@@ -20,18 +21,21 @@ const BASE_CATALOG: Record<string, CatalogProduct> = {
     name: "Sumo Reishi Original",
     format: "1 ud · 60 cápsulas",
     priceEurCents: 3200,
+    units: 1,
   },
   "3-pack": {
     slug: "3-pack",
     name: "Sumo Reishi — Opción más elegida",
     format: "3 unidades · 180 cápsulas",
     priceEurCents: 8200,
+    units: 3,
   },
   "10-pack": {
     slug: "10-pack",
     name: "Sumo Reishi Combo Vita",
     format: "10 + 1 unidades",
     priceEurCents: 27200,
+    units: 11,
   },
 };
 
@@ -51,6 +55,7 @@ export function getCatalog(now: Date = new Date()): Record<string, CatalogProduc
         name: `Sumo Reishi — Lote ${tier.units} uds (consumo preferente 02/2027)`,
         format: `${tier.units} unidades · ${LOTE_FEB.label}`,
         priceEurCents: tier.priceEurCents,
+        units: tier.units,
       };
     }
   }

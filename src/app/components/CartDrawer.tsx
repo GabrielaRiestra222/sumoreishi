@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { FREE_SHIPPING_MIN_UNITS } from "../../shared/promo";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "./CartContext";
 import { readStoredCustomerProfile } from "./AccountPage";
@@ -85,7 +86,12 @@ export function CartDrawer() {
     }
   }, [eligibleRates.map(r => r.id).join(','), selectedRateId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const selectedRate = eligibleRates.find(r => r.id === selectedRateId) ?? null;
+  // Envío gratis a partir de FREE_SHIPPING_MIN_UNITS botes (el 10+1 cuenta como 11)
+  const bottles = items.reduce((acc, i) => acc + (i.id === "10-pack" ? 11 : i.packUnits) * i.quantity, 0);
+  const freeShipping = bottles >= FREE_SHIPPING_MIN_UNITS;
+  const displayRates = freeShipping ? eligibleRates.map(r => ({ ...r, priceEurCents: 0 })) : eligibleRates;
+
+  const selectedRate = displayRates.find(r => r.id === selectedRateId) ?? null;
   const shippingCostEur = (selectedRate?.priceEurCents ?? 0) / 100;
   const grandTotal = total + shippingCostEur;
 
@@ -399,10 +405,10 @@ export function CartDrawer() {
                 {eligibleRates.length > 0 ? (
                   <div style={{ marginBottom: "1rem" }}>
                     <p style={{ fontFamily: FONT, fontSize: "0.62rem", letterSpacing: "0.12em", textTransform: "uppercase", color: "rgba(255,255,255,0.25)", marginBottom: "0.6rem" }}>
-                      Envío
+                      Envío{freeShipping ? ` · gratis desde ${FREE_SHIPPING_MIN_UNITS} botes` : ""}
                     </p>
                     <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
-                      {eligibleRates.map(rate => (
+                      {displayRates.map(rate => (
                         <label
                           key={rate.id}
                           style={{

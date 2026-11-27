@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import Stripe from "stripe";
 import { prisma } from "./_lib/prisma.js";
 import { getCatalog, FREE_SHIPPING_THRESHOLD_CENTS } from "./_lib/products.js";
+import { FREE_SHIPPING_MIN_UNITS } from "../src/shared/promo.js";
 import { setCors, handlePreflight } from "./_lib/cors.js";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -80,6 +81,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       shippingCents = subtotalCents >= FREE_SHIPPING_THRESHOLD_CENTS ? 0 : 495;
       shippingName =
         shippingCents === 0 ? "Envío gratuito" : "Envío estándar (2–3 días hábiles)";
+    }
+
+    // Envío gratis a partir de FREE_SHIPPING_MIN_UNITS botes
+    const totalUnits = validItems.reduce((acc, { product, quantity }) => acc + product.units * quantity, 0);
+    if (totalUnits >= FREE_SHIPPING_MIN_UNITS && shippingCents > 0) {
+      shippingCents = 0;
+      shippingName = `${shippingName} (gratis desde ${FREE_SHIPPING_MIN_UNITS} botes)`;
     }
 
     const totalCents = subtotalCents + shippingCents;
